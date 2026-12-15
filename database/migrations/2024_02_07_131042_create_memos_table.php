@@ -23,10 +23,8 @@ class CreateMemosTable extends Migration
             // 【softDeletes】は論理削除を定義 -> deleted_atが自動生成される
             $table->softDeletes();
 
-            // ※timestampを定義する際の注意点
-            // レコード挿入時・更新時にナウな値を入れるため　default　DB::rawで直接定義
-            $table->timestamp('updated_at')->default(DB::raw('CURRENT_TIMESTAMP on update CURRENT_TIMESTAMP'));
-            $table->timestamp('created_at')->default(DB::raw('CURRENT_TIMESTAMP'));
+            $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
+            $table->timestamp('created_at')->useCurrent();
 
             // 外部Key成約
             $table->foreign('user_id')->references('id')->on('users');

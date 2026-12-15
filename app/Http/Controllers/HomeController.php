@@ -81,13 +81,11 @@ class HomeController extends Controller
             }
 
             // 既存タグが紐づけられた場合→ memo_tagsテーブルにinsertする
-            if(!empty($posts['tag'][0])) {
-                foreach($posts['tags'] as $tag) {
-                    MemoTag::insert([
-                        'memo_id' => $memo_id,
-                        'tag_id' => $tag
-                    ]);
-                }
+            foreach ($posts['tags'] ?? [] as $tag) {
+                MemoTag::insert([
+                    'memo_id' => $memo_id,
+                    'tag_id' => $tag
+                ]);
             }
         });
         // ====== ここでトランザクション終了 ======
@@ -143,7 +141,7 @@ class HomeController extends Controller
             MemoTag::where('memo_id', '=', $posts['memo_id'])->delete();
 
             // 再度メモとタグを紐付け
-            foreach($posts['tags'] as $tag) {
+            foreach ($posts['tags'] ?? [] as $tag) {
                 MemoTag::insert([
                     'memo_id' => $posts['memo_id'],
                     'tag_id' => $tag

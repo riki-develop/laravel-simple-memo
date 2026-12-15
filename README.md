@@ -1,64 +1,43 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400"></a></p>
+# Laravel Simple Memo
 
-<p align="center">
-<a href="https://travis-ci.org/laravel/framework"><img src="https://travis-ci.org/laravel/framework.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+タグで整理できるメモアプリ。Laravel 8 で作成したポートフォリオを手元で再現するためのリポジトリです。
 
-## About Laravel
+## ローカルで起動する
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+PHP、PDO SQLite、Composer 2 が必要です。既存の依存関係は PHP 8.4 に対応していません。
+MAMP の PHP 8.0.8 を使う場合は、ターミナルを開くたびに次の設定で PHP を切り替えます。
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+```sh
+export PATH="/Applications/MAMP/bin/php/php8.0.8/bin:$PATH"
+```
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+初回のみ、リポジトリ直下で実行します。既存の .env やアプリキーは上書きしません。
 
-## Learning Laravel
+```sh
+composer install
+test -f .env || cp .env.example .env
+grep -q '^APP_KEY=$' .env && php artisan key:generate
+touch database/database.sqlite
+php artisan migrate
+```
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+起動するには次のコマンドを実行します。停止は Ctrl+C です。
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 1500 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```sh
+php artisan serve --host=127.0.0.1 --port=8000
+```
 
-## Laravel Sponsors
+[ユーザー登録](http://127.0.0.1:8000/register)でローカル用アカウントを作成します。
+次回は[ログイン](http://127.0.0.1:8000/login)から利用できます。
+本文を入力し、必要に応じてタグを付けて保存します。タグで絞り込み、メモを選択して編集・削除できます。
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+## 構成とデータ
 
-### Premium Partners
+- Laravel 8、Blade、Bootstrap 5。ビルド済みの CSS と JavaScript を同梱しています。再ビルドする場合は npm ci と npm run dev を実行します。
+- 元の環境は MySQL です。ローカルの初期設定では SQLite を使用し、空の状態から始めます。
+- メモとユーザー情報は database/database.sqlite に保存します。終了後に必要に応じてバックアップしてください。.env、DB、ログは Git 管理外です。
+- メールはログに記録し、外部には送信しません。古い依存関係を含むため、ローカルでの確認専用です。
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[OP.GG](https://op.gg)**
-- **[WebReinvent](https://webreinvent.com/?utm_source=laravel&utm_medium=github&utm_campaign=patreon-sponsors)**
-- **[Lendio](https://lendio.com)**
+## テスト
 
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+`php vendor/bin/phpunit` で、登録・ログイン、メモの作成・編集・削除、タグの絞り込みを確認します。テスト用のインメモリ SQLite を使います。
