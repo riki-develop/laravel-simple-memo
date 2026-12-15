@@ -25,8 +25,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        // 全てのメソッドが呼ばれる前に先に呼ばれるメソッド
-        view()->composer('*', function ($view) {
+        // Artisanやメールの描画時にメモのテーブルを参照しない。
+        view()->composer('layouts.app', function ($view) {
             /**
              * 自分のメモデータ取得は「app/Models/Memo.php」で定義
              */
